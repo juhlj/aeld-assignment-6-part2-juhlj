@@ -11,4 +11,13 @@ fi
 
 source "${INIT_ENV_SCRIPT}"
 
+
+if ! grep -q "^BB_NUMBER_THREADS" conf/local.conf; then
+    cat >> conf/local.conf <<CONF
+BB_NUMBER_THREADS = "2"
+PARALLEL_MAKE = "-j 2"
+CONF
+fi
+
+bitbake -c clean aesd-assignments
 bitbake core-image-aesd
