@@ -1,22 +1,26 @@
 # See https://git.yoctoproject.org/poky/tree/meta/files/common-licenses
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
-
+PARALLEL_MAKE = "-j 2"
+BB_NUMBER_THREADS = "2"
+#export base = "/home/oliver/ecea/assignment-6-juhlj/"
 # TODO: Set this  with the path to your assignments repo.  Use https protocol and a public
 # repo, or see assignment instructions for use with ssh keys
-SRC_URI = "https://github.com/cu-ecen-aeld/<your repo url>;protocol=https;nobranch=1"
-
+SRC_URI = "git://github.com/juhlj/aeld-assignment-6-juhlj;protocol=https;branch=main"
+#export prefix = "/usr"
+#export exec_perfix = "${prefix}"
 PV = "1.0+git${SRCPV}"
 # TODO: set to reference a specific commit hash in your assignment repo
-SRCREV = "enter-commit-reference-here"
+SRCREV = "03e65704e34da4fc434f818e32caceca8fba2779"
 
 # TODO: Add the aesdsocket application and any other files you will install in do_install below
 # See https://github.com/openembedded/openembedded-core/blob/wrynose/meta/conf/bitbake.conf for path prefixes like ${bindir}
 # or ${sysconfdir}"
-#FILES:${PN} += "${bindir}/aesdsocket"
+
 
 # TODO: customize these as necessary for any libraries you need for your application
-#TARGET_LDFLAGS += "-pthread -lrt"
+TARGET_LDFLAGS += "-pthread -lrt -static"
+
 
 do_configure () {
 	:
@@ -24,12 +28,23 @@ do_configure () {
 
 do_compile () {
     # TODO: switch to the server directory where your source code to be built is located
+	cd "${S}/server"
 	oe_runmake
+
 }
 
 #TODO: add initscript necessary changes here
-
+inherit update-rc.d
+INITSCRIPT_PACKAGES = "${PN}"
+INITSCRIPT_NAME:${PN} = "aesdsocket-start-stop"
+INITSCRIPT_PARAMS:${PN} = "defaults 99"
+FILES:${PN} += "${bindir}/aesdsocket ${sysconfdir}/init.d/aesdsocket-start-stop"
 do_install () {
+	install -m 755 -d "${D}${bindir}"
+	install -m 755 -d "${D}${sysconfdir}/init.d/"
+	install -m 755  "${S}/server/aesdsocket"  "${D}${bindir}"
+	install -m 755  "${S}/server/aesdsocket-start-stop"  "${D}${sysconfdir}/init.d/"
+	
 	# TODO: Install your binaries/scripts here.
 	# Be sure to install the target directory with install -d first
 	# Yocto variables ${D} and ${S} are useful here, which you can read about at 
@@ -39,3 +54,5 @@ do_install () {
 	# See examples at https://github.com/cu-ecen-aeld/yocto-hello-world for your relevant build as well
 	# Remember to copy files relative to their location after building, which may be under the server subdirectory
 }
+
+
